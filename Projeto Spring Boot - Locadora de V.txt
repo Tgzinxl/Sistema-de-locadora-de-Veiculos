@@ -1,0 +1,182 @@
+Projeto Spring Boot - Locadora de Veículos
+
+A seguir estão todos os arquivos do projeto organizados por caminho,
+exatamente como no editor.
+
+  ---------------------------------------
+  pom.xml
+  ---------------------------------------
+  4.0.0
+
+  com.exemplo locadora 1.0.0
+
+  org.springframework.boot
+  spring-boot-starter-parent 3.2.0
+
+  <java.version>17</java.version>
+
+  org.springframework.boot
+  spring-boot-starter-web
+
+  org.springframework.boot
+  spring-boot-starter-data-jpa
+
+  com.h2database h2 runtime
+
+  jakarta.annotation
+  jakarta.annotation-api 2.1.1
+
+  org.springframework.boot
+  spring-boot-maven-plugin
+  ---------------------------------------
+
+application.properties
+
+spring.h2.console.enabled=true spring.h2.console.path=/h2-console
+
+spring.datasource.url=jdbc:h2:mem:locadora;DB_CLOSE_DELAY=-1
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa spring.datasource.password=
+
+spring.jpa.hibernate.ddl-auto=update spring.jpa.show-sql=true
+
+  ---------------------------------------------------------------
+  LocadoraApplication.java
+  ---------------------------------------------------------------
+  package com.exemplo.locadora;
+
+  import org.springframework.boot.SpringApplication; import
+  org.springframework.boot.autoconfigure.SpringBootApplication;
+
+  @SpringBootApplication public class LocadoraApplication {
+  public static void main(String[] args) {
+  SpringApplication.run(LocadoraApplication.class, args); } }
+  ---------------------------------------------------------------
+
+Cliente.java
+
+package com.exemplo.locadora;
+
+import jakarta.persistence.*;
+
+@Entity public class Cliente {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nome;
+    private String cpf;
+
+    public Cliente() {}
+
+    public Cliente(String nome, String cpf) {
+        this.nome = nome;
+        this.cpf = cpf;
+    }
+
+    public Long getId() { return id; }
+    public String getNome() { return nome; }
+    public String getCpf() { return cpf; }
+
+    public void setNome(String nome) { this.nome = nome; }
+    public void setCpf(String cpf) { this.cpf = cpf; }
+
+}
+
+  ---------------------------------------
+  Carro.java
+  ---------------------------------------
+  package com.exemplo.locadora;
+
+  import jakarta.persistence.*;
+
+  @Entity public class Carro {
+
+  @Id @GeneratedValue(strategy =
+  GenerationType.IDENTITY) private Long
+  id;
+
+  private String placa; private String
+  modelo; private double precoDiaria;
+
+  public Carro() {}
+
+  public Carro(String placa, String
+  modelo, double precoDiaria) {
+  this.placa = placa; this.modelo =
+  modelo; this.precoDiaria = precoDiaria;
+  }
+
+  public Long getId() { return id; }
+  public String getPlaca() { return
+  placa; } public String getModelo() {
+  return modelo; } public double
+  getPrecoDiaria() { return precoDiaria;
+  }
+
+  public void setPlaca(String placa) {
+  this.placa = placa; } public void
+  setModelo(String modelo) { this.modelo
+  = modelo; } public void
+  setPrecoDiaria(double precoDiaria) {
+  this.precoDiaria = precoDiaria; } }
+  ---------------------------------------
+
+Aluguel.java
+
+package com.exemplo.locadora;
+
+import jakarta.persistence.*; import java.time.LocalDate; import
+java.time.temporal.ChronoUnit;
+
+@Entity public class Aluguel {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    private Cliente cliente;
+
+    @ManyToOne
+    private Carro carro;
+
+    private LocalDate dataInicio;
+    private LocalDate dataFim;
+    private double valorTotal;
+
+    public Aluguel() {}
+
+    public Aluguel(Cliente cliente, Carro carro, LocalDate dataInicio, LocalDate dataFim) {
+        this.cliente = cliente;
+        this.carro = carro;
+        this.dataInicio = dataInicio;
+        this.dataFim = dataFim;
+        this.valorTotal = calcularValorTotal();
+    }
+
+    public Long getId() { return id; }
+    public Cliente getCliente() { return cliente; }
+    public Carro getCarro() { return carro; }
+    public LocalDate getDataInicio() { return dataInicio; }
+    public LocalDate getDataFim() { return dataFim; }
+    public double getValorTotal() { return valorTotal; }
+
+    public long getDiasAlugados() {
+        long dias = ChronoUnit.DAYS.between(dataInicio, dataFim);
+        return dias <= 0 ? 1 : dias;
+    }
+
+    public double calcularValorTotal() {
+        return getDiasAlugados() * carro.getPrecoDiaria();
+    }
+
+}
+
+  ------------------------------------------------
+  Repositórios e Controller omitidos por tamanho
+  ------------------------------------------------
+
+(O restante segue igual ao arquivo criado no editor.)
+
